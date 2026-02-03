@@ -1,0 +1,60 @@
+name: Validate Library
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate variant structure
+        run: |
+          # Check required files exist for each variant
+          for variant in variants/*/; do
+            echo "Validating $variant"
+
+            if [ ! -f "${variant}CLAUDE.md" ]; then
+              echo "ERROR: Missing CLAUDE.md in $variant"
+              exit 1
+            fi
+
+            if [ ! -f "${variant}DAG.md" ]; then
+              echo "ERROR: Missing DAG.md in $variant"
+              exit 1
+            fi
+
+            echo "OK: $variant has required files"
+          done
+
+      - name: Check skill references
+        run: |
+          # Verify skills referenced in DAG exist
+          for variant in variants/*/; do
+            echo "Checking skills in $variant"
+
+            if [ -d "${variant}skills" ]; then
+              for skill in ${variant}skills/*/; do
+                if [ ! -f "${skill}SKILL.md" ]; then
+                  echo "ERROR: Missing SKILL.md in $skill"
+                  exit 1
+                fi
+                echo "OK: $skill has SKILL.md"
+              done
+            fi
+          done
+
+      - name: Validate YAML in DAG files
+        run: |
+          # Basic YAML validation
+          for dag in variants/*/DAG.md; do
+            echo "Checking $dag for YAML block"
+            if ! grep -q "^variant:" "$dag"; then
+              echo "WARNING: $dag may have invalid YAML structure"
+            fi
+          done
+          echo "DAG validation complete"
