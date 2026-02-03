@@ -28,6 +28,19 @@ dependencies:
       invoked_by: [CLAUDE.md]
       depends_on: [skills/start-work]
 
+    - path: skills/save-state/SKILL.md
+      lazy_load: true
+      required: true
+      invoked_by: [CLAUDE.md]
+      description: Persist session state to BMAD artifacts
+
+    - path: skills/load-state/SKILL.md
+      lazy_load: true
+      required: true
+      invoked_by: [CLAUDE.md]
+      depends_on: [skills/save-state]
+      description: Load session state from BMAD artifacts
+
   agents: []
     # Future agents:
     # - path: agents/solid-reviewer/AGENT.md
@@ -61,6 +74,11 @@ workflow_sequence:
     - "[implement with TDD]"
     - /complete-work
 
+  session:
+    - /load-state
+    - "[work]"
+    - /save-state
+
 checksum: pending
 last_validated: pending
 ```
@@ -71,11 +89,17 @@ last_validated: pending
 CLAUDE.md (root)
     │
     ├── skills/
-    │   ├── create-issue/SKILL.md
-    │   │       ↓
-    │   ├── start-work/SKILL.md
-    │   │       ↓
-    │   └── complete-work/SKILL.md
+    │   │
+    │   ├── Source Control:
+    │   │   ├── create-issue/SKILL.md
+    │   │   │       ↓
+    │   │   ├── start-work/SKILL.md
+    │   │   │       ↓
+    │   │   └── complete-work/SKILL.md
+    │   │
+    │   └── State Management:
+    │       ├── save-state/SKILL.md ←→ BMAD artifacts
+    │       └── load-state/SKILL.md ←→ BMAD artifacts
     │
     ├── templates/
     │   └── CLAUDE-ADD.md

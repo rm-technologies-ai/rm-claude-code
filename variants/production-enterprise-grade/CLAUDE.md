@@ -224,6 +224,31 @@ Between checkpoints: autonomous execution.
 
 ---
 
+## State Management Skills
+
+> BMAD-integrated session state persistence.
+
+| Skill | When | What |
+|-------|------|------|
+| `/save-state` | End of session or checkpoint | Persists to BMAD artifacts |
+| `/load-state` | Start of session | Loads from BMAD artifacts |
+
+### Session Flow
+```
+/load-state → [work] → /save-state
+```
+
+### What Gets Persisted
+- Workflow status (phase, step, blockers)
+- Completed activities
+- Next actions
+- Session recovery information
+
+### Deprecation
+`.claude/context/` files are deprecated. All state now lives in `_bmad-output/` artifacts.
+
+---
+
 ## Repository Structure Standards
 
 > Follow stack de facto conventions.
